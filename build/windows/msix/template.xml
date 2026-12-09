@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="open-ssc"
+        Arguments=""
+        InstallLocation="C:\Program Files\Open SSC\Open SSC">
+    </Installer>
+    <PackageInformation
+        PackageName="Open SSC"
+        PackageDisplayName="Open SSC"
+        PublisherName="CN=Open SSC"
+        PublisherDisplayName="Open SSC"
+        Version="0.1.0.0"
+        PackageDescription="Bakery self-service checkout">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="dev.openssc.kiosk"
+                Description="Bakery self-service checkout"
+                DisplayName="Open SSC"
+                ExecutableName="open-ssc"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>Open SSC</DisplayName>
+            <PublisherDisplayName>Open SSC</PublisherDisplayName>
+            <Description>Bakery self-service checkout</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="open-ssc.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

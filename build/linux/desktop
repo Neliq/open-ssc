@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Open SSC
+Comment=Bakery self-service checkout
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/open-ssc %u
+Terminal=false
+Type=Application
+Icon=open-ssc
+Categories=Utility;
+StartupWMClass=open-ssc
+
+ 
