@@ -8,7 +8,10 @@ catalog, adjust the basket and pay (payment is simulated for now).
   change. `AddByBarcode` is ready for when a scanner is wired in.
 - **Frontend:** Next.js 16 (App Router, static export) + Tailwind 4 + shadcn/ui
   (`frontend/`), themed with the Catppuccin shadcn design system (Latte light,
-  Mocha dark, following the OS). Screens live in `src/components/checkout/`. The Go methods are called through bindings that Wails generates
+  Mocha dark, following the OS). Screens live in `src/components/checkout/`.
+- **Product photos:** `frontend/public/products/`, cut-outs from pngimg.com under
+  CC BY-NC 4.0 (no commercial use; see `CREDITS.md` there). Swap in the bakery's
+  own photos, same file names, before real use. The Go methods are called through bindings that Wails generates
   into `frontend/bindings/`.
 
 ## Requirements

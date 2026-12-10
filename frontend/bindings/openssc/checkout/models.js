@@ -35,7 +35,7 @@
  * @property {string} categoryId
  * @property {number} priceCents
  * @property {string} barcode - Barcode is the EAN-13 the item will be scanned by once scanning lands.
- * @property {string} icon - Icon names the illustration the kiosk shows until product photos exist.
+ * @property {string} image - Image is the product photo, cut out on a transparent background, as a path the frontend serves (frontend/public/products).
  */
 
 /**

@@ -118,10 +118,10 @@ function BasketLine({
       )}
     >
       <ProductArt
-        icon={product.icon}
-        categoryId={product.categoryId}
-        className="size-12 shrink-0 self-start rounded-md"
-        iconClassName="size-6"
+        product={product}
+        sizes="3.5rem"
+        className="size-14 shrink-0 self-start rounded-md"
+        imageClassName="p-1.5 drop-shadow-[0_2px_3px_rgb(0_0_0/0.2)]"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">

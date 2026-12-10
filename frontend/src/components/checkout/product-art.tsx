@@ -1,64 +1,51 @@
-import {
-  CakeSlice,
-  Coffee,
-  Cookie,
-  Croissant,
-  CupSoda,
-  Dessert,
-  Donut,
-  Milk,
-  Sandwich,
-  Wheat,
-  type LucideIcon,
-} from "lucide-react";
+import Image from "next/image";
+
+import type { Product } from "@bindings/openssc/checkout";
 
 import { cn } from "@/lib/utils";
 
-// Stand-in illustrations until the catalog has product photos. Each category
-// takes one raw Catppuccin accent, which the design system reserves for
-// illustrations and tags.
-const icons: Record<string, LucideIcon> = {
-  wheat: Wheat,
-  sandwich: Sandwich,
-  croissant: Croissant,
-  dessert: Dessert,
-  donut: Donut,
-  cookie: Cookie,
-  "cake-slice": CakeSlice,
-  coffee: Coffee,
-  milk: Milk,
-  "cup-soda": CupSoda,
-};
-
+// Each category keeps one raw Catppuccin accent as a soft backdrop, which the
+// design system reserves for illustrations and tags. The photos are cut out,
+// so the tint shows through around them.
 const tints: Record<string, string> = {
-  bread: "bg-ctp-peach/15 text-ctp-peach",
-  pastries: "bg-ctp-yellow/20 text-ctp-yellow",
-  sweets: "bg-ctp-pink/15 text-ctp-pink",
-  drinks: "bg-ctp-teal/15 text-ctp-teal",
+  bread: "bg-ctp-peach/12",
+  pastries: "bg-ctp-yellow/15",
+  sweets: "bg-ctp-pink/12",
+  drinks: "bg-ctp-teal/12",
 };
 
 export function ProductArt({
-  icon,
-  categoryId,
+  product,
+  sizes,
   className,
-  iconClassName,
+  imageClassName,
 }: {
-  icon: string;
-  categoryId: string;
+  product: Pick<Product, "image" | "categoryId">;
+  /** Rendered width, so the browser can pick a sensible decode size. */
+  sizes: string;
   className?: string;
-  iconClassName?: string;
+  imageClassName?: string;
 }) {
-  const Icon = icons[icon] ?? Wheat;
   return (
     <div
       aria-hidden
       className={cn(
-        "grid place-items-center",
-        tints[categoryId] ?? "bg-muted text-muted-foreground",
+        "relative overflow-hidden",
+        tints[product.categoryId] ?? "bg-muted",
         className,
       )}
     >
-      <Icon strokeWidth={1.5} className={cn("size-12", iconClassName)} />
+      <Image
+        src={product.image}
+        alt=""
+        fill
+        sizes={sizes}
+        draggable={false}
+        className={cn(
+          "object-contain p-3 drop-shadow-[0_6px_8px_rgb(0_0_0/0.22)]",
+          imageClassName,
+        )}
+      />
     </div>
   );
 }

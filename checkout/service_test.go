@@ -2,6 +2,8 @@ package checkout
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -84,6 +86,9 @@ func TestCatalogIsConsistent(t *testing.T) {
 		barcodes[p.Barcode] = true
 		if p.PriceCents <= 0 {
 			t.Errorf("%s has no price", p.ID)
+		}
+		if _, err := os.Stat(filepath.Join("..", "frontend", "public", p.Image)); err != nil {
+			t.Errorf("%s has no photo: %v", p.ID, err)
 		}
 	}
 }

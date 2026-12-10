@@ -105,9 +105,10 @@ function ProductTile({
       )}
     >
       <ProductArt
-        icon={product.icon}
-        categoryId={product.categoryId}
-        className="h-28 w-full"
+        product={product}
+        sizes="(min-width: 1280px) 15rem, 12rem"
+        className="h-36 w-full"
+        imageClassName="p-4 transition-transform duration-200 ease-out motion-safe:group-active:scale-95"
       />
 
       {quantity > 0 && (
