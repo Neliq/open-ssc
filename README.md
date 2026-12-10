@@ -24,7 +24,7 @@
   <a href="#-contributing">Contributing</a>
 </p>
 
-<img src="docs/assets/screenshots/kiosk.png" alt="The kiosk: a grid of bakery products with photos and prices, and a basket with two croissants, a sourdough loaf and a cinnamon roll totalling $17.25" width="800" />
+<img src="docs/assets/gifs/kiosk-checkout.gif" alt="A checkout on the kiosk: tapping a sourdough loaf, two croissants, a pain au chocolat and a latte into the basket, paying $21.25 and getting the receipt" width="800" />
 
 </div>
 
@@ -77,6 +77,11 @@ Self-checkout systems are built for supermarkets: expensive hardware, closed sof
 </table>
 
 ## 🧠 How it works
+
+<div align="center">
+<img src="docs/assets/gifs/live-sync.gif" alt="Dashboard and kiosk side by side: a croissant goes into the kiosk basket at $3.25; the owner raises its price to $3.60 in the dashboard and the kiosk tile updates within seconds while the basket keeps $3.25; the owner takes pain au chocolat off sale and it disappears from the kiosk" width="100%" />
+<p><sub><b>Left:</b> the dashboard. <b>Right:</b> a kiosk on the same network. The new price and the off-sale item reach the kiosk in seconds; the croissant already in the basket keeps the price the customer saw.</sub></p>
+</div>
 
 ```
  ┌──────────────── dashboard/ ────────────────┐          ┌──────────────── kiosk/ ─────────────────┐
