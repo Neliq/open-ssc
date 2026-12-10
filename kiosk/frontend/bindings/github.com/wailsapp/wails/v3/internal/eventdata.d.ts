@@ -17,6 +17,7 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "basket:changed": checkout$0.Basket;
             "catalog:changed": checkout$0.CatalogView;
+            "scan:result": checkout$0.ScanResult;
             "sync:status": catalogsync$0.Status;
         }
     }

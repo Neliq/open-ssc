@@ -32,7 +32,7 @@ export function Add(productID) {
 }
 
 /**
- * AddByBarcode adds the product with the given barcode. Scanning will call this.
+ * AddByBarcode adds the product with the given barcode.
  * @param {string} barcode
  * @returns {$CancellablePromise<$models.Basket>}
  */
@@ -91,6 +91,19 @@ export function Remove(productID) {
 }
 
 /**
+ * Scan is what the camera calls for each barcode held up to it: it adds the
+ * product and announces the result to the screen. It does nothing while
+ * scanning is paused or before the first catalog arrives. The check, the
+ * lookup and the add happen under one lock, so a scan can't slip in after
+ * the screen paused scanning for payment.
+ * @param {string} barcode
+ * @returns {$CancellablePromise<void>}
+ */
+export function Scan(barcode) {
+    return $Call.ByID(416871655, barcode);
+}
+
+/**
  * SetCatalog replaces the catalog. Lines already in the basket keep their
  * snapshot.
  * @param {catalog$0.Catalog} c
@@ -110,6 +123,17 @@ export function SetCatalog(c) {
  */
 export function SetQuantity(productID, quantity) {
     return $Call.ByID(1620067771, productID, quantity);
+}
+
+/**
+ * SetScanning turns camera scans on or off. The screen turns them off while
+ * it takes payment and shows the receipt, so the basket can't change under
+ * the customer.
+ * @param {boolean} on
+ * @returns {$CancellablePromise<void>}
+ */
+export function SetScanning(on) {
+    return $Call.ByID(1106090717, on);
 }
 
 /**

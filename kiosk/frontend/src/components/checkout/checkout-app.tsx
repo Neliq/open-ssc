@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Events } from "@wailsio/runtime";
 
-import { BasketChanged, CatalogChanged, SyncStatus } from "@bindings/events";
+import {
+  BasketChanged,
+  CatalogChanged,
+  ScanResult as ScanResultEvent,
+  SyncStatus,
+} from "@bindings/events";
 import type { Category, Product } from "@bindings/openssc/catalog";
 import type { Status } from "@bindings/openssc/kiosk/catalogsync";
 import {
@@ -15,6 +20,7 @@ import { BasketPanel } from "./basket-panel";
 import { Catalog } from "./catalog";
 import { CatalogWaiting } from "./catalog-waiting";
 import { PaymentScreen, ThankYouScreen } from "./payment-screens";
+import { buzz, peep } from "@/lib/peep";
 
 type Step =
   | { kind: "shopping" }
@@ -32,6 +38,8 @@ export default function CheckoutApp() {
   const [error, setError] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const highlightTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     // Subscribe before loading, so a change that lands in between is not
@@ -44,6 +52,25 @@ export default function CheckoutApp() {
         setProducts(event.data.products ?? []);
       }),
       Events.On(SyncStatus, (event) => setStatus(event.data)),
+      // The webcam scans in the background; only its result reaches the
+      // screen. The basket itself updates through BasketChanged.
+      Events.On(ScanResultEvent, (event) => {
+        const scan = event.data;
+        clearTimeout(noticeTimer.current);
+        if (scan.error || !scan.productId) {
+          buzz();
+          setNotice(null);
+          setError(scan.error ?? "That barcode didn't scan, try again");
+          // A scan error clears itself: the customer may just walk away.
+          noticeTimer.current = setTimeout(() => setError(null), 4000);
+          return;
+        }
+        peep();
+        setError(null);
+        setNotice(`Added ${scan.productName}`);
+        noticeTimer.current = setTimeout(() => setNotice(null), 2000);
+        flash(scan.productId);
+      }),
     ];
     Promise.all([
       Checkout.Categories(),
@@ -58,8 +85,19 @@ export default function CheckoutApp() {
         setStatus(st);
       })
       .catch(report);
-    return () => offs.forEach((off) => off());
+    return () => {
+      offs.forEach((off) => off());
+      clearTimeout(noticeTimer.current);
+      clearTimeout(highlightTimer.current);
+    };
   }, []);
+
+  // Scans only count while the customer is shopping, never while paying or
+  // on the receipt.
+  const shopping = step.kind === "shopping";
+  useEffect(() => {
+    Checkout.SetScanning(shopping).catch(() => {});
+  }, [shopping]);
 
   function report(err: unknown) {
     setError(err instanceof Error ? err.message : String(err));
@@ -117,9 +155,15 @@ export default function CheckoutApp() {
         basket={basket}
         highlightId={highlightId}
         error={error}
+        notice={notice}
         onSetQuantity={(id, q) => run(Checkout.SetQuantity(id, q), id)}
         onClear={() => run(Checkout.Clear())}
-        onPay={() => setStep({ kind: "paying", processing: false })}
+        onPay={() => {
+          // Pause scans before the payment screen shows, not after its
+          // first render, so nothing slips into the basket being paid.
+          Checkout.SetScanning(false).catch(() => {});
+          setStep({ kind: "paying", processing: false });
+        }}
       />
 
       {step.kind === "paying" && (

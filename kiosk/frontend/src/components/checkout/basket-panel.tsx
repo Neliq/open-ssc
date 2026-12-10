@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
   MinusIcon,
   PlusIcon,
+  ScanBarcodeIcon,
   ShoppingBasketIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -20,6 +21,7 @@ export function BasketPanel({
   basket,
   highlightId,
   error,
+  notice,
   onSetQuantity,
   onClear,
   onPay,
@@ -27,6 +29,7 @@ export function BasketPanel({
   basket: Basket;
   highlightId: string | null;
   error: string | null;
+  notice: string | null;
   onSetQuantity: (productId: string, quantity: number) => void;
   onClear: () => void;
   onPay: () => void;
@@ -67,6 +70,12 @@ export function BasketPanel({
       )}
 
       <footer className="flex flex-col gap-4 border-t px-6 pt-5 pb-6">
+        {notice && !error && (
+          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+            <ScanBarcodeIcon className="size-4 shrink-0" />
+            {notice}
+          </p>
+        )}
         {error && (
           <p role="alert" className="flex items-center gap-2 text-sm text-destructive">
             <CircleAlertIcon className="size-4 shrink-0" />

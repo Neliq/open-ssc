@@ -1,6 +1,6 @@
 // Package checkout holds the self-service checkout state: the catalog and the
 // current customer's basket. The Go side owns the basket so that every input
-// (a tap on the screen today, a barcode scanner later) changes the same state.
+// (a tap on the screen, a camera scan) changes the same state.
 // The catalog comes from the control dashboard through catalogsync.
 package checkout
 
@@ -23,12 +23,15 @@ const (
 	BasketChanged  = "basket:changed"
 	CatalogChanged = "catalog:changed"
 	SyncStatus     = "sync:status"
+	// ScanResultEvent tells the screen what a camera scan did.
+	ScanResultEvent = "scan:result"
 )
 
 func init() {
 	application.RegisterEvent[Basket](BasketChanged)
 	application.RegisterEvent[CatalogView](CatalogChanged)
 	application.RegisterEvent[catalogsync.Status](SyncStatus)
+	application.RegisterEvent[ScanResult](ScanResultEvent)
 }
 
 // MaxQuantity caps one line; a kiosk tap should never order 300 croissants.
@@ -70,6 +73,15 @@ type Receipt struct {
 	Basket Basket    `json:"basket"`
 }
 
+// ScanResult is what one scan did: the product it added, or why it added
+// nothing.
+type ScanResult struct {
+	Barcode     string `json:"barcode"`
+	ProductID   string `json:"productId,omitempty"`
+	ProductName string `json:"productName,omitempty"`
+	Error       string `json:"error,omitempty"`
+}
+
 // Service is bound to the frontend through Wails.
 type Service struct {
 	mu         sync.Mutex
@@ -82,7 +94,10 @@ type Service struct {
 	basket   []Line // in the order items were first added
 	receipts int
 	status   catalogsync.Status
-	emit     func(name string, data any)
+	// paused is set while the screen is taking payment or thanking the
+	// customer; scans then do nothing.
+	paused bool
+	emit   func(name string, data any)
 }
 
 // NewService returns a checkout with no catalog yet; SetCatalog fills it.
@@ -166,12 +181,20 @@ func (s *Service) Basket() Basket {
 func (s *Service) Add(productID string) (Basket, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := s.addLocked(productID); err != nil {
+		return s.snapshot(), err
+	}
+	return s.changed(), nil
+}
+
+// addLocked adds one of the product. Call with s.mu held.
+func (s *Service) addLocked(productID string) error {
 	p, ok := s.products[productID]
 	if !ok {
 		if _, seen := s.known[productID]; seen {
-			return s.snapshot(), ErrNotAvailable
+			return ErrNotAvailable
 		}
-		return s.snapshot(), ErrUnknownProduct
+		return ErrUnknownProduct
 	}
 	i := s.index(productID)
 	if i < 0 {
@@ -179,26 +202,79 @@ func (s *Service) Add(productID string) (Basket, error) {
 	} else if s.basket[i].Quantity < MaxQuantity {
 		s.basket[i].Quantity++
 	}
+	return nil
+}
+
+// AddByBarcode adds the product with the given barcode.
+func (s *Service) AddByBarcode(barcode string) (Basket, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.byBarcode(barcode)
+	if !ok {
+		return s.snapshot(), ErrUnknownBarcode
+	}
+	if err := s.addLocked(p.ID); err != nil {
+		return s.snapshot(), err
+	}
 	return s.changed(), nil
 }
 
-// AddByBarcode adds the product with the given barcode. Scanning will call this.
-func (s *Service) AddByBarcode(barcode string) (Basket, error) {
-	s.mu.Lock()
-	id := ""
-	for _, p := range s.known {
-		if barcode != "" && p.Barcode == barcode {
-			id = p.ID
-			if _, onSale := s.products[p.ID]; onSale {
-				break
-			}
+// byBarcode finds a product by barcode: one on sale first, in catalog order,
+// then one this kiosk saw earlier (so it reads as "not available"). Call with
+// s.mu held.
+func (s *Service) byBarcode(barcode string) (catalog.Product, bool) {
+	if barcode == "" {
+		return catalog.Product{}, false
+	}
+	for _, p := range s.order {
+		if p.Barcode == barcode {
+			return p, true
 		}
 	}
-	s.mu.Unlock()
-	if id == "" {
-		return s.Basket(), ErrUnknownBarcode
+	for _, p := range s.known {
+		if p.Barcode == barcode {
+			return p, true
+		}
 	}
-	return s.Add(id)
+	return catalog.Product{}, false
+}
+
+// Scan is what the camera calls for each barcode held up to it: it adds the
+// product and announces the result to the screen. It does nothing while
+// scanning is paused or before the first catalog arrives. The check, the
+// lookup and the add happen under one lock, so a scan can't slip in after
+// the screen paused scanning for payment.
+func (s *Service) Scan(barcode string) {
+	s.mu.Lock()
+	if s.paused || !s.status.HasCatalog {
+		s.mu.Unlock()
+		return
+	}
+	res := ScanResult{Barcode: barcode}
+	var basket *Basket
+	if p, ok := s.byBarcode(barcode); !ok {
+		res.Error = ErrUnknownBarcode.Error()
+	} else if err := s.addLocked(p.ID); err != nil {
+		res.Error = err.Error()
+	} else {
+		res.ProductID, res.ProductName = p.ID, p.Name
+		b := s.snapshot()
+		basket = &b
+	}
+	s.mu.Unlock()
+	if basket != nil {
+		s.send(BasketChanged, *basket)
+	}
+	s.send(ScanResultEvent, res)
+}
+
+// SetScanning turns camera scans on or off. The screen turns them off while
+// it takes payment and shows the receipt, so the basket can't change under
+// the customer.
+func (s *Service) SetScanning(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.paused = !on
 }
 
 // SetQuantity sets a line's quantity; zero or less removes the line. It works

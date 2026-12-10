@@ -12,6 +12,7 @@ import (
 	"openssc/catalog"
 	"openssc/kiosk/catalogsync"
 	"openssc/kiosk/checkout"
+	"openssc/kiosk/scanner"
 )
 
 // The Next.js static export (frontend/dist) is embedded into the binary.
@@ -71,6 +72,8 @@ func main() {
 	ctx, stopSync := context.WithCancel(context.Background())
 	defer stopSync()
 	go syncer.Run(ctx)
+	// The webcam scans in the background; nothing of the video is shown.
+	go scanner.Run(ctx, scanner.Device(), checkoutService.Scan)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

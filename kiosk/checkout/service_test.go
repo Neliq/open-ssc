@@ -168,3 +168,75 @@ func TestEmitsCatalogAndStatus(t *testing.T) {
 		t.Fatalf("events %v", got)
 	}
 }
+
+// scanResults collects the scan results s announces.
+func scanResults(s *Service) *[]ScanResult {
+	var got []ScanResult
+	s.emit = func(name string, data any) {
+		if name == ScanResultEvent {
+			got = append(got, data.(ScanResult))
+		}
+	}
+	return &got
+}
+
+func TestScanAddsAndAnnounces(t *testing.T) {
+	s := newTestService()
+	got := scanResults(s)
+	s.Scan("2000000000060")
+	if b := s.Basket(); b.ItemCount != 1 || b.Lines[0].Product.ID != "croissant" {
+		t.Fatalf("basket after scan: %+v", b)
+	}
+	want := ScanResult{Barcode: "2000000000060", ProductID: "croissant", ProductName: "Butter croissant"}
+	if len(*got) != 1 || (*got)[0] != want {
+		t.Fatalf("announced %+v, want [%+v]", *got, want)
+	}
+}
+
+func TestScanUnknownAnnouncesError(t *testing.T) {
+	s := newTestService()
+	got := scanResults(s)
+	s.Scan("4006381333931")
+	if s.Basket().ItemCount != 0 {
+		t.Fatal("unknown barcode changed the basket")
+	}
+	if len(*got) != 1 || (*got)[0].Error != ErrUnknownBarcode.Error() || (*got)[0].ProductID != "" {
+		t.Fatalf("announced %+v", *got)
+	}
+}
+
+func TestScanNotAvailable(t *testing.T) {
+	s := newTestService()
+	s.SetCatalog(withPrice(2, "croissant", 0))
+	got := scanResults(s)
+	s.Scan("2000000000060")
+	if len(*got) != 1 || (*got)[0].Error != ErrNotAvailable.Error() {
+		t.Fatalf("announced %+v, want %q", *got, ErrNotAvailable)
+	}
+}
+
+func TestScanIgnoredWhilePaused(t *testing.T) {
+	s := newTestService()
+	got := scanResults(s)
+	s.SetScanning(false)
+	s.Scan("2000000000060")
+	if s.Basket().ItemCount != 0 || len(*got) != 0 {
+		t.Fatalf("paused scan changed basket %+v or announced %+v", s.Basket(), *got)
+	}
+	s.SetScanning(true)
+	s.Scan("2000000000060")
+	if s.Basket().ItemCount != 1 {
+		t.Fatal("scan after resuming didn't add")
+	}
+}
+
+// Before the first catalog the screen shows "getting ready"; a scan then must
+// not leave an error waiting to appear once the catalog loads.
+func TestScanIgnoredWithoutCatalog(t *testing.T) {
+	s := NewService()
+	got := scanResults(s)
+	s.Scan("2000000000060")
+	if len(*got) != 0 {
+		t.Fatalf("scan before the catalog announced %+v", *got)
+	}
+}

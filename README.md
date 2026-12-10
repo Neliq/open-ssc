@@ -18,6 +18,7 @@ Catppuccin theme from `shared/theme.css`.
 - `wails3` CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
 - [bun](https://bun.sh) (the Taskfile defaults to it; override with `PACKAGE_MANAGER=npm`)
 - Linux: GTK4 + WebKitGTK 6 (`wails3 doctor` checks this)
+- Linux kiosk: zbar for barcode scanning (`libzbar` / `zbar` package)
 
 ## Commands
 
@@ -65,6 +66,21 @@ The API is read-only and has no authentication: run it on a trusted network.
 | `OPEN_SSC_DATA_DIR` | `~/.local/share/open-ssc` (SQLite database and photos) |
 
 On first start the dashboard seeds a sample bakery catalog.
+
+## Barcode scanning
+
+The kiosk scans EAN-8 / EAN-13 barcodes with a webcam in the background; no
+video is shown. Hold a product's barcode up to the camera and it goes into the
+basket ("Added Butter croissant"). Holding it there adds it once; take it away
+for two seconds and show it again to add another. Scans are ignored while the
+customer is paying or on the receipt.
+
+- Camera: `/dev/video0`, or set `OPEN_SSC_CAMERA=/dev/videoN`. Without one the
+  kiosk works with taps and retries every 5 s.
+- To try it: open [docs/test-barcodes.png](docs/test-barcodes.png) on a phone
+  (or print it) and hold it up to the webcam. Barcodes are set per product in
+  the dashboard.
+- Linux only (V4L2 + zbar, cgo); other builds log that scanning is unavailable.
 
 ## Product photos
 

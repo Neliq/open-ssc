@@ -39,6 +39,16 @@ import * as catalog$0 from "../../catalog/models.js";
  * @property {Basket} basket
  */
 
+/**
+ * ScanResult is what one scan did: the product it added, or why it added
+ * nothing.
+ * @typedef {Object} ScanResult
+ * @property {string} barcode
+ * @property {string} [productId]
+ * @property {string} [productName]
+ * @property {string} [error]
+ */
+
 // In interface mode, this file is likely to contain just comments.
 // We add a dummy export statement to ensure it is recognised as an ES module.
 export {};

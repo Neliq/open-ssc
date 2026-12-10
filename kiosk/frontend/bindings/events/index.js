@@ -17,6 +17,11 @@ export const BasketChanged = "basket:changed";
 export const CatalogChanged = "catalog:changed";
 
 /**
+ * Name of the custom event "scan:result".
+ */
+export const ScanResult = "scan:result";
+
+/**
  * Name of the custom event "sync:status".
  */
 export const SyncStatus = "sync:status";

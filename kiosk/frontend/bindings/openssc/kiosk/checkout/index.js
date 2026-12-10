@@ -30,3 +30,9 @@ import * as $models from "./models.js";
  * Receipt is what the customer gets after paying.
  * @typedef {$models.Receipt} Receipt
  */
+
+/**
+ * ScanResult is what one scan did: the product it added, or why it added
+ * nothing.
+ * @typedef {$models.ScanResult} ScanResult
+ */
