@@ -1,0 +1,46 @@
+name: 🐛 Bug report
+description: Something is broken or behaves unexpectedly
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app?
+      options:
+        - Kiosk
+        - Dashboard
+        - Both / sync between them
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A clear description of the bug. Screenshots help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. In the dashboard, change the price of ...
+        2. On the kiosk, add ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+  - type: input
+    id: env
+    attributes:
+      label: OS / camera
+      placeholder: e.g. Arch Linux, built-in laptop webcam
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Terminal output from the app, if any.
+      render: text

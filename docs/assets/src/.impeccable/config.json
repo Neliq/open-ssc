@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/assets/src/banner.html"
+        ],
+        "createdAt": "2026-12-10T11:22:41.085Z",
+        "reason": "Claude judged: the red glow is the scanner's laser line in a barcode-scan illustration, literal not decorative"
+      }
+    ]
+  }
+}

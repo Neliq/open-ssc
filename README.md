@@ -1,56 +1,135 @@
-# Open SSC — bakery self-service checkout (Wails 3 + Next.js + shadcn/ui)
+<div align="center">
 
-Two desktop apps that work together on one LAN:
+<img src="docs/assets/banner.png" alt="Open SSC — a self-service checkout for bakeries: touchscreen kiosk, product dashboard and webcam barcode scanning" width="100%" />
 
-- **Kiosk** (`kiosk/`): the self-service checkout. Customers pick items, adjust
-  the basket and pay (payment is simulated for now).
-- **Dashboard** (`dashboard/`): the back-office app where the bakery manages
-  products, prices, photos and categories. It also serves the catalog to every
-  kiosk on the network.
+<h3>A self-service checkout for bakeries. Touchscreen kiosk, product dashboard, webcam scanning.</h3>
 
-Shared Go code lives in `catalog/` (the catalog types, validation, the seed
-catalog and the HTTP client the kiosk uses). Both frontends import the
-Catppuccin theme from `shared/theme.css`.
+<p>
+  <a href="https://github.com/Neliq/open-ssc/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Neliq/open-ssc/ci.yml?branch=master&style=flat-square&label=CI"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-cba6f7?style=flat-square"></a>
+  <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-f5c2e7?style=flat-square">
+  <img alt="Go" src="https://img.shields.io/badge/Go-1.26+-00add8?style=flat-square&logo=go&logoColor=white">
+  <img alt="Wails 3" src="https://img.shields.io/badge/Wails-3-df0000?style=flat-square">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-a6e3a1?style=flat-square"></a>
+</p>
 
-## Requirements
+<p>
+  <a href="#-why">Why</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-connecting-kiosks-over-the-lan">LAN setup</a> ·
+  <a href="#-barcode-scanning">Scanning</a> ·
+  <a href="#%EF%B8%8F-roadmap">Roadmap</a> ·
+  <a href="#-contributing">Contributing</a>
+</p>
 
-- Go 1.27+
-- `wails3` CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
-- [bun](https://bun.sh) (the Taskfile defaults to it; override with `PACKAGE_MANAGER=npm`)
-- Linux: GTK4 + WebKitGTK 6 (`wails3 doctor` checks this)
-- Linux kiosk: zbar for barcode scanning (`libzbar` / `zbar` package)
+<img src="docs/assets/screenshots/kiosk.png" alt="The kiosk: a grid of bakery products with photos and prices, and a basket with two croissants, a sourdough loaf and a cinnamon roll totalling $17.25" width="800" />
 
-## Commands
+</div>
 
-```bash
-wails3 task build          # build both apps: kiosk/bin/open-ssc, dashboard/bin/open-ssc-dashboard
-wails3 task test           # Go tests for everything
-cd dashboard && wails3 dev # dashboard with hot reload
-cd kiosk && wails3 dev     # kiosk with hot reload
+---
+
+> [!NOTE]
+> **Open SSC is in early development.** The kiosk, the dashboard, LAN sync and webcam scanning work today; payment is simulated until a card reader is connected.
+> ⭐ **Star the repo** to follow along.
+
+## 💡 Why
+
+Self-checkout systems are built for supermarkets: expensive hardware, closed software and a subscription. A small bakery only needs a touchscreen, a laptop camera and a way to change today's prices.
+
+**Open SSC** is that, and nothing more:
+
+- 🥐 **Made for a bakery counter** — big photo tiles, a basket you can fix with one tap, prices locked the moment an item goes in.
+- 🖥️ **Runs on hardware you already have** — two small desktop apps for Linux, macOS and Windows. No cloud, no account, no monthly fee.
+- 🌐 **Lives on your LAN** — the dashboard serves the catalog; every kiosk picks up changes within seconds and keeps selling if the network drops.
+- 🔓 **Open source** — MIT licensed, readable Go and TypeScript, easy to fork for your shop.
+
+## ✨ Features
+
+| | |
+|---|---|
+| 🛒 **Touchscreen kiosk** | Product grid by category, a live basket with quantities, a payment screen and a receipt. Landscape, finger-sized, light and dark. |
+| 🗂️ **Product dashboard** | Add and edit products, prices, barcodes and photos (drag and drop); reorder categories; take items off sale with a switch. |
+| ⚡ **Live LAN sync** | Kiosks follow the dashboard over server-sent events. A price change reaches every kiosk within a few seconds. |
+| 📴 **Works offline** | Each kiosk caches the catalog and photos on disk and keeps selling when the dashboard is closed. |
+| 🔒 **Prices locked in the basket** | An item keeps the price the customer saw, even if the dashboard changes it mid-purchase. |
+| 📷 **Webcam barcode scanning** | Hold an EAN-8 / EAN-13 barcode up to the camera and it lands in the basket with a *peep*. No video is shown. |
+| 🎨 **Catppuccin theme** | Latte in daylight, Mocha after dark, shared by both apps. |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard.png" alt="The dashboard: a table of products with photos, categories, barcodes, prices and on-sale switches" /></td>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-edit.png" alt="Editing the butter croissant in the dashboard: photo, name, detail, category, price and barcode" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Dashboard</b>: every product at a glance</td>
+    <td align="center"><b>Edit panel</b>: changes reach the kiosks in seconds</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/kiosk-dark.png" alt="The kiosk in the dark Catppuccin Mocha theme" /></td>
+    <td width="50%"><img src="docs/assets/screenshots/kiosk-pay.png" alt="The kiosk payment screen asking the customer to tap, insert or swipe their card for $17.25" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Kiosk</b> after dark</td>
+    <td align="center"><b>Payment</b> (simulated for now)</td>
+  </tr>
+</table>
+
+## 🧠 How it works
+
+```
+ ┌──────────────── dashboard/ ────────────────┐          ┌──────────────── kiosk/ ─────────────────┐
+ │ Wails app: manage products, prices, photos │          │ Wails app: touchscreen checkout          │
+ │ SQLite + photo files                       │  LAN     │ catalogsync: cache on disk, live updates │
+ │ catalog API on :7420  ───────────────────────────────► │ checkout: basket, prices, payment       │
+ │   GET /api/v1/catalog          (ETag)      │  SSE     │ scanner: webcam → zbar → basket          │
+ └────────────────────────────────────────────┘          └──────────────────────────────────────────┘
+                         catalog/ (shared Go types, validation, seed)  ·  shared/theme.css
 ```
 
-To try it on one computer, start the dashboard first, then the kiosk. The
-kiosk finds the dashboard at `http://localhost:7420` by default.
+- **The Go side owns the state.** The basket lives in `kiosk/checkout`; taps and camera scans go through the same calls, and the screen renders what Go tells it.
+- **The dashboard is the single source of truth.** Kiosks only read the catalog API; they never write.
+- **Kiosks degrade gracefully.** No dashboard: sell from cache. No camera: taps only. Neither stops a sale.
 
-## Connecting kiosks over the LAN
+## 🚀 Quick start
 
-The dashboard listens on port **7420** on every network interface and shows
-the address kiosks should use in its header ("Kiosks connect at …").
+**Requirements**
+
+- Go 1.26+
+- `wails3` CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
+- [bun](https://bun.sh) (the Taskfile defaults to it; override with `PACKAGE_MANAGER=npm`)
+- Linux: GTK4 + WebKitGTK 6 (`wails3 doctor` checks this), and zbar for scanning (`libzbar` / `zbar` package)
+
+**Run it**
+
+```bash
+cd dashboard && wails3 dev -config ./build/config.yml -port 9246   # dashboard with hot reload
+cd kiosk && wails3 dev                                             # kiosk with hot reload (port 9245)
+```
+
+Start the dashboard first; it seeds a sample bakery catalog on first run. The kiosk finds it at `http://localhost:7420`.
+
+**Build and test**
+
+```bash
+wails3 task build   # kiosk/bin/open-ssc and dashboard/bin/open-ssc-dashboard
+wails3 task test    # Go tests for everything
+```
+
+## 🌐 Connecting kiosks over the LAN
+
+The dashboard listens on port **7420** on every network interface and shows the address kiosks should use in its header ("Kiosks connect at …").
 
 On each kiosk, set the dashboard address one of two ways:
 
 - the environment variable `OPEN_SSC_DASHBOARD_URL=http://192.168.1.20:7420`, or
-- a file `open-ssc/kiosk.json` in the user config folder (`~/.config` on Linux) containing
-  `{"dashboardUrl": "http://192.168.1.20:7420"}`.
+- a file `open-ssc/kiosk.json` in the user config folder (`~/.config` on Linux) containing `{"dashboardUrl": "http://192.168.1.20:7420"}`.
 
-The kiosk keeps a live connection to the dashboard and applies changes within
-a few seconds. It saves the last catalog and its photos in
-the user cache folder (`~/.cache/open-ssc/` on Linux), so it keeps selling if the dashboard is closed or the
-network drops. A brand-new kiosk with no saved catalog shows "Getting the
-catalog ready" until it reaches the dashboard. Prices are locked when an item
-goes into the basket.
+The kiosk keeps a live connection to the dashboard and applies changes within a few seconds. It saves the last catalog and its photos in the user cache folder (`~/.cache/open-ssc/` on Linux), so it keeps selling if the dashboard is closed or the network drops. A brand-new kiosk with no saved catalog shows "Getting the catalog ready" until it reaches the dashboard.
 
-The API is read-only and has no authentication: run it on a trusted network.
+> [!IMPORTANT]
+> The catalog API is read-only and has no authentication. Run it on a trusted network.
 
 | Endpoint | Purpose |
 |---|---|
@@ -58,48 +137,78 @@ The API is read-only and has no authentication: run it on a trusted network.
 | `GET /api/v1/catalog/events` | Server-sent events: `version` on every change |
 | `GET /media/products/<file>` | Product photos (content-addressed, cached forever) |
 
-### Dashboard settings
+## 📷 Barcode scanning
 
-| Variable | Default |
-|---|---|
-| `OPEN_SSC_DASHBOARD_PORT` | `7420` |
-| `OPEN_SSC_DATA_DIR` | `~/.local/share/open-ssc` (SQLite database and photos) |
+The kiosk scans EAN-8 / EAN-13 barcodes with a webcam in the background; no video is shown. Hold a product's barcode up to the camera and it goes into the basket with a *peep* and "Added Butter croissant". Holding it there adds it once; take it away for two seconds and show it again to add another. Scans are ignored while the customer is paying or on the receipt.
 
-On first start the dashboard seeds a sample bakery catalog.
+- **Try it:** open [docs/test-barcodes.png](docs/test-barcodes.png) on a phone (or print it) and hold it 15–25 cm from the webcam. Barcodes are set per product in the dashboard.
+- **Camera:** `/dev/video0`, or set `OPEN_SSC_CAMERA=/dev/videoN`. Without one the kiosk works with taps and retries every 5 s.
+- **Platform:** Linux only for now (V4L2 + zbar, cgo); other builds log that scanning is unavailable.
 
-## Barcode scanning
+## ⚙️ Configuration
 
-The kiosk scans EAN-8 / EAN-13 barcodes with a webcam in the background; no
-video is shown. Hold a product's barcode up to the camera and it goes into the
-basket ("Added Butter croissant"). Holding it there adds it once; take it away
-for two seconds and show it again to add another. Scans are ignored while the
-customer is paying or on the receipt.
+| Variable | App | Default |
+|---|---|---|
+| `OPEN_SSC_DASHBOARD_URL` | kiosk | `http://localhost:7420` |
+| `OPEN_SSC_CAMERA` | kiosk | `/dev/video0` |
+| `OPEN_SSC_DASHBOARD_PORT` | dashboard | `7420` |
+| `OPEN_SSC_DATA_DIR` | dashboard | `~/.local/share/open-ssc` (SQLite database and photos) |
 
-- Camera: `/dev/video0`, or set `OPEN_SSC_CAMERA=/dev/videoN`. Without one the
-  kiosk works with taps and retries every 5 s.
-- To try it: open [docs/test-barcodes.png](docs/test-barcodes.png) on a phone
-  (or print it) and hold it up to the webcam. Barcodes are set per product in
-  the dashboard.
-- Linux only (V4L2 + zbar, cgo); other builds log that scanning is unavailable.
+## 🖼️ Product photos
 
-## Product photos
+Photos must be PNG or WebP cut-outs with a transparent background, up to 5 MB. The seed photos in `catalog/seed/` are from pngimg.com under **CC BY-NC 4.0** (no commercial use; see `CREDITS.md` there) and are **not** covered by the MIT licence. Replace them with the bakery's own photos in the dashboard before real use.
 
-Photos must be PNG or WebP cut-outs with a transparent background, up to 5 MB.
-The seed photos in `catalog/seed/` are from pngimg.com under CC BY-NC 4.0 (no
-commercial use; see `CREDITS.md` there). Replace them with the bakery's own
-photos in the dashboard before real use.
+## 🧰 Tech stack
 
-## How it fits together
+**Go** · **Wails 3** · **Next.js 16** (static export) · **React 19** · **Tailwind 4** + **shadcn/ui** (Base UI) · **SQLite** (modernc, no cgo) · **zbar** + V4L2 · server-sent events · Catppuccin
 
-- Each app's `next.config.ts` sets `output: "export"` and `distDir: "dist"`, so
-  `next build` writes plain HTML/JS/CSS into `frontend/dist`, which `main.go`
-  embeds. `turbopack.root` points at the repo root so `shared/theme.css` resolves.
-- Bindings are generated as JavaScript with JSDoc types (not `-ts`), because
-  Turbopack does not resolve the `.js` import specifiers the TS bindings use.
-  `allowJs` in `tsconfig.json` still gives full typing.
-- `src/app/page.tsx` loads each app with `next/dynamic` and `ssr: false`, so the
-  Wails runtime is never imported during the static prerender.
-- In `wails3 dev` the page is served from `wails://localhost:<port>`. Next's dev
-  client then opens its hot-reload socket as `wss://`, which the plain-HTTP dev
-  server can't answer, and the page stays blank. A dev-only script in
-  `src/app/layout.tsx` rewrites that socket to `ws://`.
+<details>
+<summary><b>Project layout and implementation notes</b></summary>
+
+```
+catalog/      shared Go: catalog types, validation, seed catalog and photos, HTTP client
+dashboard/    back-office app: store/ (SQLite), server/ (catalog API), products/ (bound service), frontend/
+kiosk/        checkout app: checkout/ (basket), catalogsync/ (cache + live sync), scanner/ (webcam), frontend/
+shared/       theme.css used by both frontends
+docs/         design notes, plans, test barcodes, README assets
+```
+
+- Each app's `next.config.ts` sets `output: "export"` and `distDir: "dist"`, so `next build` writes plain HTML/JS/CSS into `frontend/dist`, which `main.go` embeds. `turbopack.root` points at the repo root so `shared/theme.css` resolves.
+- Bindings are generated as JavaScript with JSDoc types (not `-ts`), because Turbopack does not resolve the `.js` import specifiers the TS bindings use. `allowJs` in `tsconfig.json` still gives full typing.
+- `src/app/page.tsx` loads each app with `next/dynamic` and `ssr: false`, so the Wails runtime is never imported during the static prerender.
+- In `wails3 dev` the page is served from `wails://localhost:<port>`. Next's dev client then opens its hot-reload socket as `wss://`, which the plain-HTTP dev server can't answer, and the page stays blank. A dev-only script in `src/app/layout.tsx` rewrites that socket to `ws://`.
+- Stop `wails3 dev` before `wails3 build` for the same app: the dev server writes Next's cache into `frontend/dist`, which the build would try to embed.
+- The README banner and social preview are rendered from [`docs/assets/src/banner.html`](docs/assets/src/banner.html).
+
+</details>
+
+## 🗺️ Roadmap
+
+- [x] Touchscreen kiosk with basket and simulated payment
+- [x] Product dashboard with photos, categories and barcodes
+- [x] Live LAN sync with an offline cache
+- [x] Webcam barcode scanning
+- [ ] Real card payments through a payment terminal
+- [ ] USB / handheld barcode scanners
+- [ ] Printed or emailed receipts
+- [ ] Sales history and daily totals in the dashboard
+- [ ] Authentication for the catalog API
+- [ ] Packaged installers for each platform
+
+Ideas and priorities are open for discussion in [Discussions](../../discussions).
+
+## 🤝 Contributing
+
+Contributions of every size are welcome: code, design, docs, translations or ideas from people who run a shop.
+
+- Read the **[Contributing guide](CONTRIBUTING.md)**
+- Report a bug or suggest a feature via **[issues](../../issues/new/choose)**
+- Ask questions in **[Discussions](../../discussions)**
+
+## ⭐ Support
+
+If this project is useful to you, **give it a star**. It helps more people find it.
+
+## 📄 License
+
+Code: [MIT](LICENSE) © Jakub Koszyka. Seed product photos: CC BY-NC 4.0, see [Product photos](#%EF%B8%8F-product-photos).

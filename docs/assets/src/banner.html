@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+  Source for docs/assets/banner.png (?v=banner, 1280x400) and
+  docs/assets/social-preview.png (?v=social, 1280x640). Serve docs/assets
+  over HTTP and screenshot the page; add &z=2 for a 2x render.
+  Colours: Catppuccin Mocha, the apps' own dark theme.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=block" rel="stylesheet">
+<style>
+  :root {
+    --base: #1e1e2e; --mantle: #181825; --crust: #11111b;
+    --text: #cdd6f4; --sub: #a6adc8; --overlay: #6c7086;
+    --surface0: #313244; --surface1: #45475a;
+    --mauve: #cba6f7; --lavender: #b4befe; --red: #f38ba8; --green: #a6e3a1;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--crust); }
+  body { font-family: Geist, system-ui, sans-serif; color: var(--text); }
+  .stage {
+    position: relative; overflow: hidden; width: 1280px; height: var(--h);
+    background:
+      radial-gradient(60% 90% at 82% 45%, rgb(203 166 247 / .28), transparent 70%),
+      radial-gradient(40% 60% at 8% 110%, rgb(180 190 254 / .14), transparent 70%),
+      linear-gradient(135deg, var(--base), var(--mantle) 60%, var(--crust));
+  }
+  .grid {
+    position: absolute; inset: 0; opacity: .35;
+    background-image:
+      linear-gradient(rgb(69 71 90 / .35) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(69 71 90 / .35) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(90deg, #000, transparent 55%);
+  }
+  .copy { position: absolute; left: 64px; top: 50%; transform: translateY(-50%); width: var(--copyw); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px;
+    border: 1px solid var(--surface1); border-radius: 999px; background: rgb(49 50 68 / .6);
+    color: var(--sub); font-size: 15px; font-weight: 500; letter-spacing: .01em;
+  }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  h1 { margin-top: 18px; font-size: var(--title); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+  h1 span { color: var(--mauve); }
+  p.tag { margin-top: 16px; color: var(--sub); font-size: var(--tag); line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .chips b {
+    font-weight: 500; font-size: 14px; color: var(--text); padding: 6px 12px; border-radius: 8px;
+    background: var(--surface0); border: 1px solid var(--surface1);
+  }
+  .shot {
+    position: absolute; left: var(--shotx); top: var(--shoty); width: var(--shotw);
+    border-radius: 18px; overflow: hidden; border: 1px solid var(--surface1);
+    box-shadow: 0 40px 80px rgb(0 0 0 / .55), 0 0 0 8px rgb(49 50 68 / .45);
+    transform: perspective(1600px) rotateY(-14deg) rotateX(4deg) rotate(-2deg);
+  }
+  .shot img { display: block; width: 100%; }
+  .label {
+    position: absolute; left: var(--labx); top: var(--laby); padding: 14px 18px 10px;
+    background: #fff; border-radius: 12px; transform: rotate(-7deg);
+    box-shadow: 0 24px 50px rgb(0 0 0 / .5);
+  }
+  .label svg { display: block; }
+  .label small { display: block; margin-top: 4px; text-align: center; color: #111; font: 500 13px "Geist Mono", monospace; letter-spacing: .12em; }
+  .scan {
+    position: absolute; left: -16px; right: -16px; top: 44%; height: 3px; border-radius: 3px;
+    background: var(--red); box-shadow: 0 0 12px 3px rgb(243 139 168 / .8), 0 0 40px 8px rgb(243 139 168 / .35);
+  }
+  .toast {
+    position: absolute; left: var(--toastx); top: var(--toasty); display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px 12px 14px; border-radius: 14px; background: rgb(30 30 46 / .92);
+    border: 1px solid var(--surface1); box-shadow: 0 18px 40px rgb(0 0 0 / .5);
+    font-size: 16px; font-weight: 600;
+  }
+  .toast i {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--mauve); color: var(--crust); font-style: normal; font-size: 15px; font-weight: 800;
+  }
+  .toast em { font-style: normal; color: var(--lavender); font-weight: 500; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grid"></div>
+  <div class="copy">
+    <div class="eyebrow"><i></i>Open source · runs on your LAN</div>
+    <h1>Open <span>SSC</span></h1>
+    <p class="tag" id="tag">A self-service checkout for bakeries: a touchscreen kiosk, a product dashboard, and webcam barcode scanning.</p>
+    <div class="chips" id="chips">
+      <b>Touchscreen kiosk</b><b>Product dashboard</b><b>Webcam scanning</b><b>Works offline</b>
+    </div>
+  </div>
+  <div class="shot"><img src="../screenshots/kiosk-dark.png" alt=""></div>
+  <div class="label"><svg id="bars" height="74"></svg><small>2 000000 000060</small><div class="scan"></div></div>
+  <div class="toast"><i>✓</i>Added Butter croissant<em>peep!</em></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const social = q.get("v") === "social";
+  const s = document.getElementById("stage").style;
+  const set = (o) => Object.entries(o).forEach(([k, v]) => s.setProperty("--" + k, v));
+  if (social) {
+    set({ h: "640px", copyw: "560px", title: "112px", tag: "24px",
+      shotx: "640px", shoty: "120px", shotw: "760px", labx: "560px", laby: "430px", toastx: "880px", toasty: "64px" });
+  } else {
+    set({ h: "400px", copyw: "560px", title: "92px", tag: "20px",
+      shotx: "700px", shoty: "48px", shotw: "640px", labx: "640px", laby: "238px", toastx: "930px", toasty: "300px" });
+    document.getElementById("chips").style.display = "none";
+  }
+  document.body.style.zoom = q.get("z") || 1;
+
+  // EAN-13 bars for the croissant's barcode, the same encoding the scanner reads.
+  const L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+  const P = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+  const flip = (x) => [...x].map((c) => (c === "1" ? "0" : "1")).join("");
+  const code = "2000000000060", d = (i) => +code[i];
+  let bits = "101";
+  for (let i = 1; i <= 6; i++) bits += P[d(0)][i - 1] === "L" ? L[d(i)] : [...flip(L[d(i)])].reverse().join("");
+  bits += "01010";
+  for (let i = 7; i <= 12; i++) bits += flip(L[d(i)]);
+  bits += "101";
+  const m = 2, svg = document.getElementById("bars");
+  svg.setAttribute("width", bits.length * m);
+  [...bits].forEach((b, i) => {
+    if (b !== "1") return;
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("x", i * m); r.setAttribute("width", m); r.setAttribute("y", 0);
+    const guard = i < 3 || (i >= 45 && i < 50) || i >= 92;
+    r.setAttribute("height", guard ? 74 : 66); r.setAttribute("fill", "#111");
+    svg.appendChild(r);
+  });
+</script>
+</body>
+</html>

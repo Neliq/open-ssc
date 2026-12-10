@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: System libraries (GTK4, WebKitGTK 6, zbar)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libx11-dev libzbar-dev
+
+      - name: Install frontends
+        run: |
+          (cd kiosk/frontend && bun install --frozen-lockfile)
+          (cd dashboard/frontend && bun install --frozen-lockfile)
+
+      - name: Type-check and lint
+        run: |
+          for app in kiosk dashboard; do
+            (cd $app/frontend && bunx tsc --noEmit && bun run lint)
+          done
+
+      - name: Build frontends
+        run: |
+          (cd kiosk/frontend && bun run build)
+          (cd dashboard/frontend && bun run build)
+
+      - name: Go vet
+        run: go vet ./catalog/... ./kiosk ./kiosk/checkout/... ./kiosk/catalogsync/... ./kiosk/scanner/... ./dashboard ./dashboard/store/... ./dashboard/server/... ./dashboard/products/...
+
+      - name: Go tests
+        run: go test -race ./catalog/... ./kiosk/checkout/... ./kiosk/catalogsync/... ./kiosk/scanner/... ./dashboard/store/... ./dashboard/server/... ./dashboard/products/...
+
+      - name: Build apps
+        run: go build -o /dev/null ./kiosk && go build -o /dev/null ./dashboard
