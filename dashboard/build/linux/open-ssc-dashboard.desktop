@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=open-ssc-dashboard
+Exec=open-ssc-dashboard
+Icon=open-ssc-dashboard
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false
