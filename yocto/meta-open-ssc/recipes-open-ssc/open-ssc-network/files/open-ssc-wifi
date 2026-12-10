@@ -1,0 +1,46 @@
+#!/bin/sh
+# Writes wlan0's wpa_supplicant config from WIFI_SSID, WIFI_PASSWORD and
+# WIFI_COUNTRY in /boot/open-ssc.env, then starts wpa_supplicant on wlan0.
+# Without WIFI_SSID it does nothing, and the kiosk uses Ethernet.
+set -eu
+
+settings=/boot/open-ssc.env
+conf=/etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+cr=$(printf '\r')
+
+setting() {
+    sed -n "s/^$1=//p" "$settings" | tail -n 1 | sed -e "s/$cr\$//" \
+        -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+
+ssid=$(setting WIFI_SSID)
+password=$(setting WIFI_PASSWORD)
+country=$(setting WIFI_COUNTRY)
+
+if [ -z "$ssid" ]; then
+    echo "open-ssc-wifi: no WIFI_SSID in $settings; Wi-Fi stays off"
+    exit 0
+fi
+
+if [ -n "$password" ] && { [ ${#password} -lt 8 ] || [ ${#password} -gt 63 ]; }; then
+    echo "open-ssc-wifi: WIFI_PASSWORD must be 8 to 63 characters; Wi-Fi stays off" >&2
+    exit 1
+fi
+
+umask 077
+mkdir -p "$(dirname "$conf")"
+{
+    echo "ctrl_interface=/run/wpa_supplicant"
+    echo "update_config=0"
+    [ -n "$country" ] && echo "country=$country"
+    if [ -n "$password" ]; then
+        # Stores the derived key, not the password itself.
+        printf '%s\n' "$password" | wpa_passphrase "$ssid" | grep -v '^[[:space:]]*#'
+    else
+        printf 'network={\n\tssid="%s"\n\tkey_mgmt=NONE\n}\n' "$ssid"
+    fi
+} > "$conf.new"
+mv "$conf.new" "$conf"
+
+echo "open-ssc-wifi: joining \"$ssid\""
+systemctl --no-block restart wpa_supplicant@wlan0.service

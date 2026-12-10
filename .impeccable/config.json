@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "files": [
+          "docs/assets/src/banner.html"
+        ],
+        "createdAt": "2026-12-10T11:25:06.663Z",
+        "reason": "Claude judged: the banner must match the apps, which use Geist from the user's Catppuccin design system"
+      }
+    ]
+  }
+}

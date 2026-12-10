@@ -1,0 +1,7 @@
+# Open SSC kiosk image for the Raspberry Pi 5.
+header:
+  version: 14
+  includes:
+    - yocto/kas/open-ssc.yml
+
+machine: raspberrypi5

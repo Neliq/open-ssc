@@ -1,0 +1,14 @@
+[Unit]
+Description=Join the Wi-Fi network set in /boot/open-ssc.env
+After=local-fs.target sys-subsystem-net-devices-wlan0.device
+Wants=sys-subsystem-net-devices-wlan0.device
+Before=network.target
+ConditionPathExists=/boot/open-ssc.env
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/open-ssc-wifi
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

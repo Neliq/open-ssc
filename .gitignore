@@ -9,3 +9,5 @@ frontend/node_modules
 */frontend/node_modules
 .superpowers/
 .playwright-mcp/
+# Yocto/kas work tree: layer checkouts, downloads, sstate, build output
+yocto/work/

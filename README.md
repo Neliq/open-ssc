@@ -144,11 +144,20 @@ The kiosk keeps a live connection to the dashboard and applies changes within a 
 
 ## 📷 Barcode scanning
 
-The kiosk scans EAN-8 / EAN-13 barcodes with a webcam in the background; no video is shown. Hold a product's barcode up to the camera and it goes into the basket with a *peep* and "Added Butter croissant". Holding it there adds it once; take it away for two seconds and show it again to add another. Scans are ignored while the customer is paying or on the receipt.
+The kiosk scans EAN-8 / EAN-13 barcodes, and QR codes containing a product's barcode, with a webcam in the background; no video is shown. Hold a product's barcode up to the camera and it goes into the basket with a *peep* and "Added Butter croissant". Holding it there adds it once; take it away for two seconds and show it again to add another. Scans are ignored while the customer is paying or on the receipt.
 
 - **Try it:** open [docs/test-barcodes.png](docs/test-barcodes.png) on a phone (or print it) and hold it 15–25 cm from the webcam. Barcodes are set per product in the dashboard.
 - **Camera:** `/dev/video0`, or set `OPEN_SSC_CAMERA=/dev/videoN`. Without one the kiosk works with taps and retries every 5 s.
 - **Platform:** Linux only for now (V4L2 + zbar, cgo); other builds log that scanning is unavailable.
+
+## 🍓 Raspberry Pi kiosk image
+
+[`yocto/`](yocto/README.md) builds a minimal Raspberry Pi 4/5 image with Yocto and kas. It boots straight into the kiosk, full screen under the cage compositor, and scans with the Pi camera module. Set the dashboard address and Wi-Fi in `open-ssc.env` on the SD card's boot partition.
+
+```bash
+wails3 task yocto:build                          # Raspberry Pi 5
+wails3 task yocto:build MACHINE=raspberrypi4-64  # Raspberry Pi 4
+```
 
 ## ⚙️ Configuration
 
@@ -192,7 +201,8 @@ docs/         design notes, plans, test barcodes, README assets
 - [x] Touchscreen kiosk with basket and simulated payment
 - [x] Product dashboard with photos, categories and barcodes
 - [x] Live LAN sync with an offline cache
-- [x] Webcam barcode scanning
+- [x] Webcam barcode and QR code scanning
+- [x] Raspberry Pi kiosk image (Yocto)
 - [ ] Real card payments through a payment terminal
 - [ ] USB / handheld barcode scanners
 - [ ] Printed or emailed receipts

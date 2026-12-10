@@ -1,0 +1,4 @@
+# The kiosk service is started by systemd, never logged into: it only needs
+# an account check and a session (pam_systemd registers it with logind).
+account   include   common-account
+session   include   common-session

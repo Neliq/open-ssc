@@ -9,10 +9,12 @@ package scanner
 
 static zbar_image_scanner_t *scanner_new(void) {
 	zbar_image_scanner_t *s = zbar_image_scanner_create();
-	// Only the product barcodes the catalog accepts: EAN-8 and EAN-13.
+	// Only the product barcodes the catalog accepts (EAN-8 and EAN-13), and
+	// QR codes, whose text is looked up like a barcode.
 	zbar_image_scanner_set_config(s, ZBAR_NONE, ZBAR_CFG_ENABLE, 0);
 	zbar_image_scanner_set_config(s, ZBAR_EAN13, ZBAR_CFG_ENABLE, 1);
 	zbar_image_scanner_set_config(s, ZBAR_EAN8, ZBAR_CFG_ENABLE, 1);
+	zbar_image_scanner_set_config(s, ZBAR_QRCODE, ZBAR_CFG_ENABLE, 1);
 	return s;
 }
 */
@@ -20,9 +22,10 @@ import "C"
 
 import (
 	"image"
+	"strings"
 )
 
-// Decoder finds EAN-8 and EAN-13 barcodes in grayscale frames. It is not
+// Decoder finds EAN-8 and EAN-13 barcodes and QR codes in grayscale frames. It is not
 // safe for concurrent use.
 type Decoder struct {
 	s *C.zbar_image_scanner_t
@@ -69,7 +72,8 @@ func (d *Decoder) Decode(img *image.Gray) []string {
 	}
 	var codes []string
 	for sym := C.zbar_image_first_symbol(zimg); sym != nil; sym = C.zbar_symbol_next(sym) {
-		codes = append(codes, C.GoString(C.zbar_symbol_get_data(sym)))
+		// A QR code's text may end in a newline; the catalog's barcodes don't.
+		codes = append(codes, strings.TrimSpace(C.GoString(C.zbar_symbol_get_data(sym))))
 	}
 	return codes
 }

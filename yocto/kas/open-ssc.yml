@@ -1,0 +1,56 @@
+# Builds the Open SSC kiosk image: `kas build yocto/kas/raspberrypi5.yml`
+# (or raspberrypi4-64.yml) from the repository root. See yocto/README.md.
+header:
+  version: 14
+
+distro: open-ssc
+target: open-ssc-kiosk-image
+
+defaults:
+  repos:
+    branch: wrynose
+
+repos:
+  # This repository: the layer and the kiosk app it builds.
+  open-ssc:
+    layers:
+      yocto/meta-open-ssc:
+
+  # oe-core finds bitbake next to it (../bitbake).
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: "2.18"
+    layers:
+      .: disabled
+
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    layers:
+      meta:
+
+  meta-openembedded:
+    url: https://git.openembedded.org/meta-openembedded
+    layers:
+      meta-oe:
+      meta-python:
+      meta-multimedia:
+
+  meta-raspberrypi:
+    url: https://git.yoctoproject.org/meta-raspberrypi
+
+  # cage and wlroots.
+  meta-wayland:
+    url: https://codeberg.org/flk/meta-wayland
+
+local_conf_header:
+  open-ssc: |
+    # No serial console login; the kiosk owns the screen.
+    ENABLE_UART = "0"
+    # WebKitGTK's unified C++ sources need about 3 GB of RAM per compile job,
+    # plus headroom: run one job per 4 GB of memory, so a workstation build
+    # doesn't swap itself to a halt. Bitbake also holds back new tasks while memory is under pressure.
+    PARALLEL_MAKE:pn-webkitgtk = "-j ${@max(1, min(oe.utils.cpu_count(), os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE') // (4 * 1024**3)))}"
+    BB_PRESSURE_MAX_MEMORY = "10000"
+    # Share downloads and sstate across builds (override with env vars).
+    DL_DIR ?= "${TOPDIR}/../downloads"
+    SSTATE_DIR ?= "${TOPDIR}/../sstate-cache"

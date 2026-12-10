@@ -1,0 +1,39 @@
+#!/bin/sh
+# Runs inside cage: loads the settings from the boot partition, then the
+# kiosk app. Restarted by systemd if the app ever exits.
+
+settings=/boot/open-ssc.env
+cr=$(printf '\r')
+
+# KEY=value lines; # comments and blank lines are skipped. Values are taken
+# literally (no shell expansion), with surrounding quotes and Windows line
+# endings removed, so the file can be edited from any computer.
+if [ -r "$settings" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        line=${line%"$cr"}
+        case $line in '' | '#'*) continue ;; esac
+        key=${line%%=*}
+        value=${line#*=}
+        [ "$key" = "$line" ] && continue
+        case $key in '' | [0-9]* | *[!A-Za-z0-9_]*) continue ;; esac
+        # Wi-Fi settings are for open-ssc-wifi, not the app.
+        case $key in WIFI_*) continue ;; esac
+        case $value in
+            \"*\") value=${value#\"}; value=${value%\"} ;;
+            \'*\') value=${value#\'}; value=${value%\'} ;;
+        esac
+        export "$key=$value"
+    done < "$settings"
+fi
+
+export OPEN_SSC_CAMERA="${OPEN_SSC_CAMERA:-/dev/video0}"
+
+# Raspberry Pi camera modules are driven through libcamera, not plain V4L2.
+# Its compatibility layer lets the scanner open the module as /dev/video0;
+# USB webcams work through it too. OPEN_SSC_LIBCAMERA=0 turns it off.
+compat=/usr/libexec/libcamera/v4l2-compat.so
+if [ "${OPEN_SSC_LIBCAMERA:-1}" != 0 ] && [ -e "$compat" ]; then
+    export LD_PRELOAD="$compat${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+
+exec /usr/bin/open-ssc

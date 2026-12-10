@@ -1,0 +1,31 @@
+# Starts cage on tty1 with the Open SSC kiosk as its only app. The PAM
+# session gives cage a seat from logind, so it runs without root.
+[Unit]
+Description=Open SSC kiosk (cage)
+After=systemd-user-sessions.service getty@tty1.service
+Conflicts=getty@tty1.service
+# The kiosk works from its cached catalog while the network comes up.
+Wants=network.target
+After=network.target
+
+[Service]
+User=kiosk
+PAMName=open-ssc-kiosk
+WorkingDirectory=~
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+# -d: no client-side decorations; no -s, so the customer can't switch VTs.
+ExecStart=/usr/bin/cage -d -- /usr/bin/open-ssc-session
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical.target

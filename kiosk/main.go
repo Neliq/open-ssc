@@ -5,6 +5,7 @@ import (
 	"embed"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -21,6 +22,11 @@ import (
 var assets embed.FS
 
 func main() {
+	// On a Raspberry Pi the session preloads libcamera's V4L2 layer so the
+	// scanner can open a camera module as /dev/video0. It is loaded into this
+	// process now; WebKit's helper processes have no use for it.
+	os.Unsetenv("LD_PRELOAD")
+
 	cacheDir, err := catalogsync.CacheDir()
 	if err != nil {
 		log.Fatal(err)

@@ -36,3 +36,34 @@ tasks:
     dir: dashboard
     cmds:
       - wails3 dev
+
+  yocto:frontend:
+    summary: Builds the kiosk frontend (kiosk/frontend/dist) that the Yocto image embeds
+    dir: kiosk
+    cmds:
+      - wails3 task common:build:frontend
+
+  yocto:build:
+    summary: Builds the Raspberry Pi kiosk image with kas (MACHINE=raspberrypi5 or raspberrypi4-64)
+    deps: [yocto:frontend]
+    vars:
+      MACHINE: '{{.MACHINE | default "raspberrypi5"}}'
+      # KAS="kas-container --repo-rw" builds in kas's container (any host distro).
+      KAS: '{{.KAS | default "kas"}}'
+    env:
+      KAS_WORK_DIR: '{{.ROOT_DIR}}/yocto/work'
+    cmds:
+      - mkdir -p yocto/work
+      - '{{.KAS}} build yocto/kas/{{.MACHINE}}.yml'
+
+  yocto:shell:
+    summary: Opens a bitbake shell for the kiosk image (MACHINE=raspberrypi5 or raspberrypi4-64)
+    interactive: true
+    vars:
+      MACHINE: '{{.MACHINE | default "raspberrypi5"}}'
+      KAS: '{{.KAS | default "kas"}}'
+    env:
+      KAS_WORK_DIR: '{{.ROOT_DIR}}/yocto/work'
+    cmds:
+      - mkdir -p yocto/work
+      - '{{.KAS}} shell yocto/kas/{{.MACHINE}}.yml'

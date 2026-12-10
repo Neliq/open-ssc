@@ -1,6 +1,7 @@
-// Package scanner reads product barcodes from a camera and reports each one
-// once, without showing any video. On Linux it reads the camera through V4L2
-// and decodes with zbar; elsewhere Run only logs that scanning is unavailable.
+// Package scanner reads product barcodes (EAN-8, EAN-13) and QR codes from a
+// camera and reports each one once, without showing any video. On Linux it
+// reads the camera through V4L2 and decodes with zbar; elsewhere Run only
+// logs that scanning is unavailable.
 package scanner
 
 import "time"

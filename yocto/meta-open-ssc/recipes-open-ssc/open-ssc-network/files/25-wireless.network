@@ -1,0 +1,11 @@
+[Match]
+Type=wlan
+Name=wl*
+
+[Network]
+DHCP=yes
+MulticastDNS=yes
+
+# Prefer the cable when both are up.
+[DHCPv4]
+RouteMetric=600

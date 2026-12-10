@@ -1,0 +1,7 @@
+# Open SSC kiosk image for the Raspberry Pi 4 (64-bit).
+header:
+  version: 14
+  includes:
+    - yocto/kas/open-ssc.yml
+
+machine: raspberrypi4-64
