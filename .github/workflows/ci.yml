@@ -30,7 +30,7 @@ jobs:
       - name: Type-check and lint
         run: |
           for app in kiosk dashboard; do
-            (cd $app/frontend && bunx tsc --noEmit && bun run lint)
+            (cd $app/frontend && bunx next typegen && bunx tsc --noEmit && bun run lint)
           done
 
       - name: Build frontends
